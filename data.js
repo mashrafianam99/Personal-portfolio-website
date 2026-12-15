@@ -152,7 +152,7 @@ window.PROJECTS = Object.freeze([
     summary: 'This site: a hand-built portfolio with a live RAG demo, a project map and a command palette.',
     features: ['No framework or build step', 'Project list and time map with filters', 'Command palette and keyboard navigation', 'Light and dark themes'],
     repo: 'https://github.com/mashrafianam99/Personal-portfolio-website',
-    live: 'https://mashrafi.vercel.app',
+    live: 'https://mashrafi-anam.vercel.app',
   },
   {
     id: 'pdf-summarizer',
