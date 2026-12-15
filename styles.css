@@ -92,12 +92,14 @@ kbd {
 }
 .nav a:hover, .nav a.active { color: var(--ink); background: var(--bg-2); }
 .topbar-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.kbd-btn {
-  display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
-  padding: 6px 8px 6px 12px; border: 1px solid var(--line); border-radius: 999px;
-  transition: border-color 0.2s;
+.talk-btn {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500;
+  padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--bg);
+  transition: background 0.2s, color 0.2s;
 }
-.kbd-btn:hover { border-color: var(--line-strong); }
+.talk-btn span { transition: transform 0.3s var(--ease); }
+.talk-btn:hover { background: var(--accent); color: var(--accent-ink); }
+.talk-btn:hover span { transform: translateX(3px); }
 .icon-btn {
   width: 34px; height: 34px; display: grid; place-items: center;
   border: 1px solid var(--line); border-radius: 50%; transition: border-color 0.2s, transform 0.4s var(--ease);
@@ -302,11 +304,14 @@ kbd {
 /* Floating preview that follows the cursor */
 .preview {
   position: fixed; z-index: 40; pointer-events: none; width: 280px; aspect-ratio: 16/10;
-  border-radius: 12px; overflow: hidden; opacity: 0; transform: translate(-50%, -50%) scale(0.85) rotate(-3deg);
+  --tilt: 0deg;
+  border-radius: 12px; overflow: hidden; opacity: 0; transform: translate(-50%, -50%) scale(0.85);
   transition: opacity 0.25s, transform 0.4s var(--ease);
   box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.35);
 }
-.preview.show { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+.preview.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* Sway set from JS (--tilt) while the cursor moves; flat when still. */
+.preview .cover { transform: perspective(700px) rotateY(calc(var(--tilt) * -1.4)) rotate(calc(var(--tilt) * 0.45)) skewY(calc(var(--tilt) * -0.35)); transform-origin: 50% 0; }
 
 /* Generative cover art */
 .cover { position: relative; width: 100%; height: 100%; background: var(--ink); color: var(--bg); overflow: hidden; }
@@ -379,15 +384,80 @@ kbd {
 /* ═══════════ Drawer (project detail) ═══════════ */
 dialog { color: var(--ink); }
 dialog::backdrop { background: rgba(10, 10, 8, 0.45); backdrop-filter: blur(4px); }
+/* Centered pop-up card; full screen on small phones */
 .drawer {
-  margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(620px, 100%); padding: 0; border: 0;
-  background: var(--bg); border-left: 1px solid var(--line);
+  margin: auto; width: min(1600px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 0;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 20px; overscroll-behavior: contain;
+  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
-.drawer[open] { animation: slide 0.5s var(--ease); }
-@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
-.drawer-inner { padding: 24px clamp(20px, 4vw, 40px) 48px; }
-.drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.drawer[open] { animation: pop-in 0.45s var(--ease); }
+@keyframes pop-in { from { transform: translateY(16px) scale(0.96); opacity: 0; } }
+@media (max-width: 640px) {
+  .drawer { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; }
+}
+.drawer-inner { padding: 18px clamp(20px, 3vw, 32px) 28px; }
+.drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .drawer-cover { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; margin-bottom: 28px; }
+.drawer-cover:has(.slides) { aspect-ratio: auto; overflow: visible; }
+
+/* Two columns: locked screenshots on the left, scrollable details on the right.
+   The left column is as wide as the screen height allows (16:9 screenshots up to ~100vh minus the card's chrome),
+   so the images reach down to the bottom of the card; the details column takes that same height and scrolls. */
+.drawer-body {
+  display: grid; gap: clamp(24px, 3vw, 44px);
+  grid-template-columns: minmax(0, calc((100vh - 200px) * 16 / 9)) minmax(380px, 1fr);
+}
+.drawer-media .drawer-cover { margin-bottom: 0; }
+.drawer-info { height: 0; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.drawer-info h2 { font-size: clamp(32px, 3.4vw, 48px); }
+.drawer-info h3:first-of-type { margin-top: 24px; }
+.drawer-info .drawer-ctas { margin-bottom: 4px; }
+@media (min-width: 901px) {
+  .drawer { overflow: hidden; }
+  .drawer-inner { padding-bottom: 24px; }
+  /* Denser details column: tighter type, buttons pinned to the bottom so they're always in reach */
+  /* ".drawer .drawer-info" so these beat the general .drawer h2/h3/li rules further down */
+  .drawer .drawer-info { display: flex; flex-direction: column; }
+  .drawer .drawer-info h2 { font-size: clamp(30px, 2.6vw, 42px); margin-bottom: 10px; }
+  .drawer .drawer-info .lead { font-size: 16px; line-height: 1.55; }
+  .drawer .drawer-info h3 { margin: 20px 0 8px; font-size: 12px; }
+  .drawer .drawer-info h3:first-of-type { margin-top: 18px; }
+  .drawer .drawer-info ul.feat li { padding: 8px 0 8px 24px; font-size: 15px; line-height: 1.45; }
+  .drawer .drawer-info .tag { font-size: 12px; }
+  .drawer .drawer-info .drawer-ctas {
+    position: sticky; bottom: 0; margin-top: auto; padding: 16px 0 2px; background: linear-gradient(transparent, var(--bg) 14px);
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .drawer .drawer-info .drawer-ctas .btn { flex: 1 1 auto; justify-content: center; padding: 11px 16px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 900px) {
+  .drawer-body { grid-template-columns: 1fr; }
+  .drawer-info { height: auto; min-height: 0; overflow: visible; padding-right: 0; }
+  .drawer-media .drawer-cover { margin-bottom: 8px; }
+}
+
+/* Screenshot slideshow */
+.slides { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--ink); }
+.slides-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.slides-track::-webkit-scrollbar { display: none; }
+.slides-track:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+.slide img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.slides-btn {
+  position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92); color: #111; box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+  opacity: 0; transition: opacity 0.2s;
+}
+.slides-btn[data-step="-1"] { left: 12px; }
+.slides-btn[data-step="1"] { right: 12px; }
+.slides:hover .slides-btn, .slides-btn:focus-visible { opacity: 1; }
+.slides-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 12px; }
+.slides-caption { margin: 0; font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.slides-dots { display: flex; gap: 6px; flex-shrink: 0; }
+.slides-dots button { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width 0.3s var(--ease), background 0.3s; }
+.slides-dots button[aria-current="true"] { width: 22px; background: var(--accent); }
+@media (hover: none) { .slides-btn { opacity: 1; } }
 .drawer h2 { margin: 0 0 14px; font-size: clamp(36px, 5vw, 56px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .drawer h3 { margin: 32px 0 12px; }
 .drawer ul.feat { margin: 0; padding: 0; list-style: none; }
@@ -395,11 +465,10 @@ dialog::backdrop { background: rgba(10, 10, 8, 0.45); backdrop-filter: blur(4px)
 .drawer ul.feat li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
 .drawer .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .drawer-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
-.drawer-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
-.drawer-nav button { text-align: left; color: var(--ink-2); }
-.drawer-nav button:last-child { text-align: right; }
-.drawer-nav button:hover { color: var(--accent); }
-.drawer-nav strong { display: block; font-family: var(--f-sans); font-size: 17px; text-transform: none; color: var(--ink); margin-top: 4px; }
+/* Compact previous / next controls in the pop-up's top bar */
+.drawer-nav { display: flex; align-items: center; gap: 10px; }
+.drawer-nav .mono { font-size: 12px; min-width: 40px; text-align: center; }
+.drawer-nav .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
 
 /* ═══════════ Command palette ═══════════ */
 .palette {
@@ -435,7 +504,6 @@ dialog::backdrop { background: rgba(10, 10, 8, 0.45); backdrop-filter: blur(4px)
 @media (max-width: 720px) {
   .topbar { grid-template-columns: 1fr auto; }
   .nav { display: none; }
-  .kbd-btn kbd { display: none; }
   .hero-index { display: none; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stats > div:nth-child(2) { border-right: 0; }

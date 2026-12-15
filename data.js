@@ -4,7 +4,8 @@ window.PROFILE = Object.freeze({
   github: 'mashrafianam99',
   // Fill these in to show them in the Contact section (left empty = hidden).
   email: 'mashrafianam99@gmail.com',
-  linkedin: 'www.linkedin.com/in/mashrafi-bin-anam',
+  linkedin: 'https://www.linkedin.com/in/mashrafi-bin-anam',
+  whatsapp: '8801309086383', // country code + number, digits only (used for wa.me links)
 });
 
 window.DISCIPLINES = Object.freeze(['AI / ML', 'Full-Stack', 'Web', 'Python']);
@@ -12,7 +13,13 @@ window.DISCIPLINES = Object.freeze(['AI / ML', 'Full-Stack', 'Web', 'Python']);
 window.PROJECTS = Object.freeze([
   {
     id: 'cricket-predictor',
-    cover: 'assets/projects/cricket-predictor.webp',
+    shots: [
+      { src: 'assets/projects/cricket-predictor.webp', caption: 'Score prediction' },
+      { src: 'assets/projects/cricket-predictor-2.webp', caption: 'Win chance at the innings break' },
+      { src: 'assets/projects/cricket-predictor-3.webp', caption: 'Similar past situations' },
+      { src: 'assets/projects/cricket-predictor-4.webp', caption: 'Model analysis' },
+      { src: 'assets/projects/cricket-predictor-5.webp', caption: 'Dark mode' },
+    ],
     title: 'Cricket Score & Match Predictor',
     date: '2026-11',
     discipline: ['AI / ML', 'Python'],
@@ -31,7 +38,11 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'quire',
-    cover: 'assets/projects/quire.webp',
+    shots: [
+      { src: 'assets/projects/quire.webp', caption: 'Dark theme, editing a PDF' },
+      { src: 'assets/projects/quire-2.webp', caption: 'Light theme' },
+      { src: 'assets/projects/quire-3.webp', caption: 'Tools menu' },
+    ],
     title: 'Quire PDF Editor',
     date: '2026-11',
     discipline: ['Web'],
@@ -51,7 +62,13 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'study-grove',
-    cover: 'assets/projects/study-grove.webp',
+    shots: [
+      { src: 'assets/projects/study-grove.webp', caption: 'Today, before the first session' },
+      { src: 'assets/projects/study-grove-2.webp', caption: 'Island with example subjects' },
+      { src: 'assets/projects/study-grove-3.webp', caption: 'Stats and study heatmap' },
+      { src: 'assets/projects/study-grove-4.webp', caption: 'Subjects and topics' },
+      { src: 'assets/projects/study-grove-5.webp', caption: 'Dark mode' },
+    ],
     title: 'Study Grove',
     date: '2026-11',
     discipline: ['Web'],
@@ -71,7 +88,11 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'documind',
-    cover: 'assets/projects/documind.webp',
+    shots: [
+      { src: 'assets/projects/documind.webp', caption: 'Upload a PDF' },
+      { src: 'assets/projects/documind-2.webp', caption: 'Answer with cited evidence' },
+      { src: 'assets/projects/documind-3.webp', caption: 'Dark mode' },
+    ],
     title: 'DocuMind AI',
     date: '2026-11',
     discipline: ['AI / ML', 'Full-Stack'],
@@ -89,8 +110,17 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'metsol',
-    cover: 'assets/projects/metsol.webp',
-    title: 'Smart University Portal',
+    shots: [
+      { src: 'assets/projects/metsol.webp', caption: 'Student sign-in' },
+      { src: 'assets/projects/metsol-2.webp', caption: 'Student dashboard' },
+      { src: 'assets/projects/metsol-3.webp', caption: 'Student dashboard, dark mode' },
+      { src: 'assets/projects/metsol-4.webp', caption: 'Admin console overview' },
+      { src: 'assets/projects/metsol-5.webp', caption: 'Admin console, dark mode' },
+      { src: 'assets/projects/metsol-6.webp', caption: 'Official result PDF import' },
+      { src: 'assets/projects/metsol-7.webp', caption: 'Create an account' },
+      { src: 'assets/projects/metsol-8.webp', caption: 'Staff sign-in' },
+    ],
+    title: 'Metsol',
     date: '2026-11',
     discipline: ['Full-Stack', 'AI / ML'],
     lang: 'JavaScript',
@@ -107,7 +137,13 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'portfolio',
-    cover: 'assets/projects/portfolio.webp',
+    shots: [
+      { src: 'assets/projects/portfolio.webp', caption: 'Hero' },
+      { src: 'assets/projects/portfolio-2.webp', caption: 'Flagship live demo' },
+      { src: 'assets/projects/portfolio-3.webp', caption: 'Selected work' },
+      { src: 'assets/projects/portfolio-4.webp', caption: 'Project map' },
+      { src: 'assets/projects/portfolio-5.webp', caption: 'Dark mode' },
+    ],
     title: 'Personal Portfolio',
     date: '2026-11',
     discipline: ['Web'],
@@ -120,7 +156,9 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'pdf-summarizer',
-    cover: 'assets/projects/pdf-summarizer.webp',
+    shots: [
+      { src: 'assets/projects/pdf-summarizer.webp', caption: 'Upload and summarise' },
+    ],
     title: 'PDF Summarizer',
     date: '2026-03',
     discipline: ['AI / ML', 'Python'],
@@ -137,7 +175,11 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'expense-tracker',
-    cover: 'assets/projects/expense-tracker.webp',
+    shots: [
+      { src: 'assets/projects/expense-tracker.webp', caption: 'Monthly dashboard' },
+      { src: 'assets/projects/expense-tracker-2.webp', caption: 'Dark mode' },
+      { src: 'assets/projects/expense-tracker-3.webp', caption: 'All-time view' },
+    ],
     title: 'Expense Tracker',
     date: '2026-03',
     discipline: ['Python', 'Full-Stack'],
@@ -150,7 +192,11 @@ window.PROJECTS = Object.freeze([
   },
   {
     id: 'weather',
-    cover: 'assets/projects/weather.webp',
+    shots: [
+      { src: 'assets/projects/weather.webp', caption: 'Clear night in Sylhet' },
+      { src: 'assets/projects/weather-2.webp', caption: 'Start page' },
+      { src: 'assets/projects/weather-3.webp', caption: 'Cloudy afternoon in London' },
+    ],
     title: 'Weathercast',
     date: '2026-03',
     discipline: ['Web', 'Python'],

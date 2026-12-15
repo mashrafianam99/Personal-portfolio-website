@@ -99,7 +99,8 @@
     return `<svg ${viewBox} aria-hidden="true">${variants[index % variants.length]()}</svg>`;
   }
   function coverHtml(p, index) {
-    if (p.cover) return `<div class="cover"><img src="${escapeHtml(p.cover)}" alt="Screenshot of ${escapeHtml(p.title)}" loading="lazy" decoding="async" width="1600" height="900"></div>`;
+    const shot = p.shots?.[0];
+    if (shot) return `<div class="cover"><img src="${escapeHtml(shot.src)}" alt="${escapeHtml(`${p.title}: ${shot.caption}`)}" loading="lazy" decoding="async" width="1600" height="900"></div>`;
     return `<div class="cover">${coverSvg(index)}<span class="cover-num">${pad2(index + 1)}</span><span class="cover-label">${escapeHtml(p.lang)} · ${escapeHtml(fmtDate(p.date))}</span></div>`;
   }
 
@@ -224,10 +225,22 @@
     const preview = Object.assign(document.createElement('div'), { className: 'preview' });
     document.body.append(preview);
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+    // Spring-driven tilt: the card lags behind the cursor, sways with the motion, then settles flat.
+    let tilt = 0, spin = 0;
+    const MAX_TILT = 9, PULL = 0.09, DAMPING = 0.87;
     const follow = () => {
-      x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+      const dx = tx - x;
+      x += dx * 0.18; y += (ty - y) * 0.18;
       preview.style.left = `${x}px`; preview.style.top = `${y}px`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(follow) : 0;
+      if (!prefersReducedMotion) {
+        const target = Math.max(-MAX_TILT, Math.min(MAX_TILT, dx * 0.12));
+        spin = spin * DAMPING + (target - tilt) * PULL;
+        tilt += spin;
+        preview.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
+      }
+      const moving = Math.abs(dx) + Math.abs(ty - y) > 0.5 || Math.abs(tilt) + Math.abs(spin) > 0.05;
+      if (!moving) { tilt = spin = 0; preview.style.setProperty('--tilt', '0deg'); }
+      raf = moving ? requestAnimationFrame(follow) : 0;
     };
     $('#rows').addEventListener('pointermove', (e) => {
       tx = e.clientX + 170; ty = e.clientY;
@@ -372,28 +385,89 @@
     const live = p.live ? `<a class="btn btn-solid" href="${escapeHtml(p.live)}" target="_blank" rel="noopener">Open live app ↗</a>` : '';
     $('#drawerInner').innerHTML = `
       <div class="drawer-top">
-        <span class="mono dim">${pad2(i + 1)}/${pad2(PROJECTS.length)} — ${escapeHtml(p.discipline.join(' · '))}</span>
+        <nav class="drawer-nav" aria-label="Project navigation">
+          <button data-goto="${prev.id}" class="icon-btn" aria-label="Previous project: ${escapeHtml(prev.title)}" title="${escapeHtml(prev.title)}">←</button>
+          <span class="mono dim">${pad2(i + 1)}/${pad2(PROJECTS.length)}</span>
+          <button data-goto="${next.id}" class="icon-btn" aria-label="Next project: ${escapeHtml(next.title)}" title="${escapeHtml(next.title)}">→</button>
+        </nav>
         <button class="icon-btn" data-close aria-label="Close project">✕</button>
       </div>
-      <div class="drawer-cover">${coverHtml(p, i)}</div>
-      <h2 id="drawerTitle">${escapeHtml(p.title)}</h2>
-      <p class="lead">${escapeHtml(p.summary)}</p>
-      <h3 class="mono dim">Highlights</h3>
-      <ul class="feat">${p.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
-      <h3 class="mono dim">Stack</h3>
-      <div class="tags">${p.stack.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</div>
-      <div class="drawer-ctas">${live}${p.android ? `<a class="btn btn-ghost" href="${escapeHtml(p.android)}" rel="noopener">Download Android app ↓</a>` : ''}${p.windows ? `<a class="btn btn-ghost" href="${escapeHtml(p.windows)}" rel="noopener">Download for Windows ↓</a>` : ''}<a class="btn btn-ghost" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">View source ↗</a></div>
-      <nav class="drawer-nav" aria-label="Project navigation">
-        <button data-goto="${prev.id}" class="mono">← Previous<strong>${escapeHtml(prev.title)}</strong></button>
-        <button data-goto="${next.id}" class="mono">Next →<strong>${escapeHtml(next.title)}</strong></button>
-      </nav>`;
+      <div class="drawer-body">
+        <div class="drawer-media">
+          <div class="drawer-cover">${p.shots?.length > 1 ? slidesHtml(p) : coverHtml(p, i)}</div>
+        </div>
+        <div class="drawer-info">
+          <h2 id="drawerTitle">${escapeHtml(p.title)}</h2>
+          <p class="lead">${escapeHtml(p.summary)}</p>
+          <h3 class="mono dim">Highlights</h3>
+          <ul class="feat">${p.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+          <h3 class="mono dim">Stack</h3>
+          <div class="tags">${p.stack.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</div>
+          <div class="drawer-ctas">${live}${p.android ? `<a class="btn btn-ghost" href="${escapeHtml(p.android)}" rel="noopener">Download Android app ↓</a>` : ''}${p.windows ? `<a class="btn btn-ghost" href="${escapeHtml(p.windows)}" rel="noopener">Download for Windows ↓</a>` : ''}<a class="btn btn-ghost" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">View source ↗</a></div>
+        </div>
+      </div>`;
     const drawer = $('#drawer');
     if (!drawer.open) drawer.showModal();
     drawer.scrollTop = 0;
+    initSlides($('.slides', drawer), p);
+  }
+
+  /* ─────────── Screenshot slideshow (inside the drawer) ─────────── */
+  const SLIDE_INTERVAL = 3000;
+  let slideTimer = 0;
+
+  function slidesHtml(p) {
+    const n = p.shots.length;
+    return `
+      <div class="slides" aria-roledescription="carousel" aria-label="${escapeHtml(p.title)} screenshots">
+        <div class="slides-track" tabindex="0">
+          ${p.shots.map((s, k) => `<figure class="slide" aria-roledescription="slide" aria-label="${k + 1} of ${n}"><img src="${escapeHtml(s.src)}" alt="${escapeHtml(`${p.title}: ${s.caption}`)}" ${k ? 'loading="lazy"' : ''} decoding="async" width="1600" height="900"></figure>`).join('')}
+        </div>
+        <button class="slides-btn" data-step="-1" aria-label="Previous screenshot">←</button>
+        <button class="slides-btn" data-step="1" aria-label="Next screenshot">→</button>
+      </div>
+      <div class="slides-bar">
+        <p class="slides-caption mono" aria-live="polite"></p>
+        <div class="slides-dots">${p.shots.map((s, k) => `<button data-to="${k}" aria-label="Show screenshot ${k + 1}: ${escapeHtml(s.caption)}"></button>`).join('')}</div>
+      </div>`;
+  }
+
+  function initSlides(root, p) {
+    clearInterval(slideTimer);
+    if (!root) return;
+    const track = $('.slides-track', root);
+    const bar = root.nextElementSibling;
+    const count = p.shots.length;
+    let index = 0;
+    const show = (k) => {
+      index = (k + count) % count;
+      track.scrollTo({ left: index * track.clientWidth, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    };
+    const sync = () => {
+      index = Math.round(track.scrollLeft / track.clientWidth);
+      $('.slides-caption', bar).textContent = `${pad2(index + 1)}/${pad2(count)} — ${p.shots[index].caption}`;
+      $$('.slides-dots button', bar).forEach((d, k) => d.setAttribute('aria-current', String(k === index)));
+    };
+    const stop = () => clearInterval(slideTimer);
+    root.addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (b) { stop(); show(index + Number(b.dataset.step)); } });
+    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-to]'); if (b) { stop(); show(Number(b.dataset.to)); } });
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); e.stopPropagation(); stop();
+      show(index + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    ['pointerdown', 'wheel', 'touchstart'].forEach((t) => track.addEventListener(t, stop, { passive: true }));
+    sync();
+    if (!prefersReducedMotion) {
+      slideTimer = setInterval(() => { if (!root.matches(':hover')) show(index + 1); }, SLIDE_INTERVAL);
+    }
   }
 
   function initDrawer() {
     const drawer = $('#drawer');
+    // 'close' fires asynchronously, so skip it if another project was opened in the meantime.
+    drawer.addEventListener('close', () => { if (!drawer.open) clearInterval(slideTimer); });
     drawer.addEventListener('click', (e) => {
       if (e.target === drawer || e.target.closest('[data-close]')) drawer.close();
       const go = e.target.closest('[data-goto]');
@@ -460,7 +534,6 @@
     });
     list.addEventListener('click', (e) => { const li = e.target.closest('[data-i]'); if (li) run(Number(li.dataset.i)); });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    $('#openPalette').addEventListener('click', open);
     return open;
   }
 
@@ -533,7 +606,7 @@
       { label: 'GitHub', meta: `@${PROFILE.github}`, href: `https://github.com/${PROFILE.github}` },
       PROFILE.linkedin && { label: 'LinkedIn', meta: 'Connect', href: PROFILE.linkedin },
       PROFILE.email && { label: 'Email', meta: PROFILE.email, href: `mailto:${PROFILE.email}` },
-      { label: 'DocuMind AI', meta: 'Live demo', href: 'https://docu-mind-ai-navy.vercel.app' },
+      PROFILE.whatsapp && { label: 'WhatsApp', meta: "Let's chat", href: `https://wa.me/${PROFILE.whatsapp}` },
     ].filter(Boolean);
     $('#contactLinks').innerHTML = links.map((l) =>
       `<li><a href="${escapeHtml(l.href)}" ${l.href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span>${escapeHtml(l.label)}</span><span class="mono">${escapeHtml(l.meta)} ↗</span></a></li>`
