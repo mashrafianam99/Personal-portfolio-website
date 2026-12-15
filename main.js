@@ -99,6 +99,7 @@
     return `<svg ${viewBox} aria-hidden="true">${variants[index % variants.length]()}</svg>`;
   }
   function coverHtml(p, index) {
+    if (p.cover) return `<div class="cover"><img src="${escapeHtml(p.cover)}" alt="Screenshot of ${escapeHtml(p.title)}" loading="lazy" decoding="async" width="1600" height="900"></div>`;
     return `<div class="cover">${coverSvg(index)}<span class="cover-num">${pad2(index + 1)}</span><span class="cover-label">${escapeHtml(p.lang)} · ${escapeHtml(fmtDate(p.date))}</span></div>`;
   }
 
@@ -381,7 +382,7 @@
       <ul class="feat">${p.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
       <h3 class="mono dim">Stack</h3>
       <div class="tags">${p.stack.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</div>
-      <div class="drawer-ctas">${live}${p.android ? `<a class="btn btn-ghost" href="${escapeHtml(p.android)}" rel="noopener">Download Android app ↓</a>` : ''}<a class="btn btn-ghost" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">View source ↗</a></div>
+      <div class="drawer-ctas">${live}${p.android ? `<a class="btn btn-ghost" href="${escapeHtml(p.android)}" rel="noopener">Download Android app ↓</a>` : ''}${p.windows ? `<a class="btn btn-ghost" href="${escapeHtml(p.windows)}" rel="noopener">Download for Windows ↓</a>` : ''}<a class="btn btn-ghost" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">View source ↗</a></div>
       <nav class="drawer-nav" aria-label="Project navigation">
         <button data-goto="${prev.id}" class="mono">← Previous<strong>${escapeHtml(prev.title)}</strong></button>
         <button data-goto="${next.id}" class="mono">Next →<strong>${escapeHtml(next.title)}</strong></button>
@@ -515,6 +516,7 @@
   }
 
   function initStats() {
+    $('#statLive').dataset.count = String(PROJECTS.filter((p) => p.live).length);
     const repoPromise = fetchRepoCount();
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return;

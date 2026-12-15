@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2026-12-15" />
   <script>
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
@@ -25,9 +25,9 @@
       <span class="brand-name">Mashrafi&nbsp;Anam</span>
     </a>
     <nav class="nav" aria-label="Primary">
+      <a href="#about">About</a>
       <a href="#flagship">Flagship</a>
       <a href="#work">Index</a>
-      <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="topbar-actions">
@@ -47,7 +47,7 @@
       <canvas id="dots" aria-hidden="true"></canvas>
       <div class="hero-meta mono">
         <span>Portfolio — 2026</span>
-        <span class="status"><i></i>Currently building DocuMind AI</span>
+        <span class="status"><i></i>Available for something great</span>
       </div>
       <h1 id="hero-title" class="hero-title">
         <span class="line"><span class="reveal">Turning <em>ideas</em></span></span>
@@ -65,7 +65,7 @@
         </div>
       </div>
       <div class="hero-index mono" aria-hidden="true">
-        <span>01 Flagship</span><span>02 Index</span><span>03 About</span><span>04 Contact</span>
+        <span>01 About</span><span>02 Flagship</span><span>03 Index</span><span>04 Contact</span>
       </div>
     </section>
 
@@ -74,10 +74,38 @@
       <div class="marquee-track" id="marquee"></div>
     </div>
 
+    <!-- ───────────── ABOUT ───────────── -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="section-head"><span class="mono dim">01 — About</span></div>
+      <div class="about-grid">
+        <div>
+          <h2 id="about-title" class="display">A student who <em>ships</em>.</h2>
+        </div>
+        <div class="about-copy">
+          <p class="lead">I study Computer Science &amp; Engineering at Metropolitan University, Sylhet, and I'm most interested in where AI meets everyday software. I like taking an idea from a rough sketch to a deployed product that real people can use.</p>
+          <p>My recent work spans retrieval-augmented generation, PDF intelligence, and a full university portal with role-based access, results import, and Google Classroom sync. I care about clean code, honest UX, and solving real problems.</p>
+        </div>
+      </div>
+
+      <dl class="stats" id="stats">
+        <div><dt class="mono dim">Public repos</dt><dd data-count="9" id="statRepos">9</dd></div>
+        <div><dt class="mono dim">Live deployments</dt><dd data-count="7" id="statLive">7</dd></div>
+        <div><dt class="mono dim">Languages used</dt><dd data-count="7">7</dd></div>
+        <div><dt class="mono dim">Focus</dt><dd class="stat-word">AI&nbsp;/&nbsp;ML</dd></div>
+      </dl>
+
+      <div class="toolkit">
+        <div><h4 class="mono">Languages</h4><p>Python · TypeScript · JavaScript · Java · HTML · CSS · SQL</p></div>
+        <div><h4 class="mono">AI / ML</h4><p>RAG · Embeddings · pgvector · Groq · LLM APIs · Streamlit</p></div>
+        <div><h4 class="mono">Web</h4><p>Next.js · React · Vite · FastAPI · Flask · Express · Tailwind</p></div>
+        <div><h4 class="mono">Data &amp; Ops</h4><p>PostgreSQL · Prisma · Supabase · SQLite · Docker · Vercel · Render</p></div>
+      </div>
+    </section>
+
     <!-- ───────────── FLAGSHIP ───────────── -->
     <section class="section flagship" id="flagship" aria-labelledby="flag-title">
       <div class="section-head">
-        <span class="mono dim">01 — Flagship</span>
+        <span class="mono dim">02 — Flagship</span>
         <span class="chip chip-live"><i></i>Live on Vercel</span>
       </div>
       <div class="flag-grid">
@@ -133,7 +161,7 @@
     <!-- ───────────── INDEX / WORK ───────────── -->
     <section class="section work" id="work" aria-labelledby="work-title">
       <div class="section-head">
-        <span class="mono dim">02 — Index</span>
+        <span class="mono dim">03 — Index</span>
         <div class="view-toggle" role="tablist" aria-label="View mode">
           <button role="tab" aria-selected="true" data-view="list">List</button>
           <button role="tab" aria-selected="false" data-view="map">Map</button>
@@ -160,34 +188,6 @@
       </div>
 
       <p class="hint mono dim">Tip — use <kbd>j</kbd>/<kbd>k</kbd> to move through projects, <kbd>Enter</kbd> to open.</p>
-    </section>
-
-    <!-- ───────────── ABOUT ───────────── -->
-    <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="section-head"><span class="mono dim">03 — About</span></div>
-      <div class="about-grid">
-        <div>
-          <h2 id="about-title" class="display">A student who <em>ships</em>.</h2>
-        </div>
-        <div class="about-copy">
-          <p class="lead">I study Computer Science &amp; Engineering, and I'm most interested in where AI meets everyday software. I like taking an idea from a sketch to something deployed that real people can use.</p>
-          <p>My recent work covers retrieval-augmented generation, PDF intelligence, and a full university portal with role-based access, results import and Google Classroom sync. I care about clean code, honest UX, and problem solving.</p>
-        </div>
-      </div>
-
-      <dl class="stats" id="stats">
-        <div><dt class="mono dim">Public repos</dt><dd data-count="7" id="statRepos">7</dd></div>
-        <div><dt class="mono dim">Live deployments</dt><dd data-count="2">2</dd></div>
-        <div><dt class="mono dim">Languages used</dt><dd data-count="6">6</dd></div>
-        <div><dt class="mono dim">Focus</dt><dd class="stat-word">AI&nbsp;/&nbsp;ML</dd></div>
-      </dl>
-
-      <div class="toolkit">
-        <div><h4 class="mono">Languages</h4><p>Python · TypeScript · JavaScript · HTML · CSS · SQL</p></div>
-        <div><h4 class="mono">AI / ML</h4><p>RAG · Embeddings · pgvector · Groq · LLM APIs · Streamlit</p></div>
-        <div><h4 class="mono">Web</h4><p>Next.js · React · Vite · FastAPI · Flask · Express · Tailwind</p></div>
-        <div><h4 class="mono">Data &amp; Ops</h4><p>PostgreSQL · Prisma · Supabase · SQLite · Docker · Vercel · Render</p></div>
-      </div>
     </section>
 
     <!-- ───────────── CONTACT ───────────── -->
@@ -219,7 +219,7 @@
     <div class="palette-foot mono dim"><span>↑↓ navigate</span><span>↵ select</span><span>esc close</span></div>
   </dialog>
 
-  <script src="data.js"></script>
-  <script src="main.js"></script>
+  <script src="data.js?v=2026-12-15"></script>
+  <script src="main.js?v=2026-12-15"></script>
 </body>
 </html>
